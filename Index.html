@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onovar</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background: linear-gradient(-45deg,#0f172a,#1e293b,#1d4ed8,#0f172a);
+  background-size:400% 400%;
+  animation: gradient 12s ease infinite;
+  color:white;
+  overflow-x:hidden;
+}
+
+@keyframes gradient{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* SPLASH */
+.splash{
+  position:fixed;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#0f172a;
+  z-index:999;
+  animation: fadeOut 2.5s forwards;
+  animation-delay:2s;
+}
+
+.splash h1{
+  font-size:40px;
+  letter-spacing:3px;
+  animation: fadeIn 2s forwards;
+}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+
+/* LOGIN */
+.login-screen{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.login-box{
+  backdrop-filter:blur(15px);
+  background:rgba(255,255,255,0.05);
+  padding:35px;
+  border-radius:20px;
+  width:320px;
+  text-align:center;
+  border:1px solid rgba(255,255,255,0.1);
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:none;
+  border-radius:8px;
+  transition:0.3s;
+}
+
+input:focus{
+  outline:none;
+  box-shadow:0 0 0 2px rgba(96,165,250,0.5);
+}
+
+button,.card{
+  transition:all 0.25s ease;
+}
+
+button:active,.card:active{
+  transform:scale(0.95);
+}
+
+.login-box button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+
+.system{display:none}
+
+/* SIDEBAR */
+.sidebar{
+  width:70px;
+  height:100vh;
+  position:fixed;
+  backdrop-filter:blur(15px);
+  background:rgba(255,255,255,0.05);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-top:20px;
+  border-right:1px solid rgba(255,255,255,0.1);
+  animation:slideIn 0.6s ease forwards;
+}
+
+@keyframes slideIn{
+  from{transform:translateX(-100px);opacity:0}
+  to{transform:translateX(0);opacity:1}
+}
+
+.sidebar button{
+  background:none;
+  border:none;
+  color:white;
+  font-size:22px;
+  margin:25px 0;
+  cursor:pointer;
+}
+
+.sidebar button:hover{
+  color:#60a5fa;
+  transform:scale(1.2);
+}
+
+.main{
+  margin-left:70px;
+  padding:50px;
+}
+
+.user-info{
+  position:absolute;
+  top:20px;
+  right:40px;
+  font-size:14px;
+  opacity:0.8;
+}
+
+.cards{
+  display:flex;
+  flex-wrap:wrap;
+  gap:25px;
+}
+
+.card{
+  backdrop-filter:blur(12px);
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  padding:35px;
+  border-radius:20px;
+  width:220px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.card:hover{
+  transform:translateY(-10px);
+  background:rgba(37,99,235,0.3);
+}
+
+.section{
+  opacity:0;
+  transform:translateY(20px);
+  transition:0.4s ease;
+  display:none;
+}
+
+.section.active{
+  display:block;
+  opacity:1;
+  transform:translateY(0);
+}
+
+.calculator{
+  backdrop-filter:blur(12px);
+  background:rgba(255,255,255,0.05);
+  padding:25px;
+  border-radius:15px;
+  width:260px;
+  border:1px solid rgba(255,255,255,0.1);
+}
+
+.toast{
+  position:fixed;
+  bottom:30px;
+  right:30px;
+  background:#2563eb;
+  padding:15px 25px;
+  border-radius:10px;
+  opacity:0;
+  transition:0.5s;
+}
+
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="splash"><h1>ONOVAR</h1></div>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <h2>Login Escolar</h2>
+    <input type="email" id="schoolEmail" placeholder="numero@aedamaia.pt">
+    <button onclick="login()">Entrar</button>
+    <p id="loginError" style="color:#f87171;"></p>
+  </div>
+</div>
+
+<div class="system" id="system">
+
+<div class="sidebar">
+  <button onclick="showCentral()">🏫</button>
+  <button onclick="showCalculadora()">🧮</button>
+  <button onclick="logout()">🚪</button>
+  <button onclick="mostrarCalendario()">📅</button>
+</div>
+
+<div class="main">
+
+<div class="user-info" id="userInfo"></div>
+
+<div id="central" class="section active">
+<h1>Painel Escolar</h1>
+<div class="cards">
+<div class="card" onclick="window.open('https://classroom.google.com','_blank')">📚 Classroom</div>
+<div class="card" onclick="window.open('https://kahoot.it','_blank')">🎮 Kahoot</div>
+<div class="card" onclick="window.open('https://quizizz.com','_blank')">❓ Quiz</div>
+<div class="card" onclick="window.open('https://onovar.pt','_blank')">🌐 Onovar</div>
+</div>
+</div>
+
+<div id="calculadora" class="section">
+<h1>Calculadora Privada</h1>
+<div class="calculator">
+<input type="number" id="num1" placeholder="Primeiro número">
+<input type="number" id="num2" placeholder="Segundo número">
+<button onclick="calcular()">Calcular</button>
+<p id="resultado"></p>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="toast" id="toast">Login realizado com sucesso</div>
+
+<script>
+let tentativas = 0;
+
+function login(){
+  let email = document.getElementById("schoolEmail").value.trim();
+  let regex = /^[0-9]+@aedamaia\.pt$/;
+
+  if(tentativas >= 3){
+    document.getElementById("loginError").innerText="Muitas tentativas. Tente mais tarde.";
+    return;
+  }
+
+  if(regex.test(email)){
+    let session = {
+      email: email,
+      time: Date.now()
+    };
+    localStorage.setItem("onovarSession", JSON.stringify(session));
+    startSystem(email);
+  }else{
+    tentativas++;
+    document.getElementById("loginError").innerText="Email escolar inválido.";
+  }
+}
+
+function startSystem(email){
+  document.getElementById("loginScreen").style.display="none";
+  document.getElementById("system").style.display="block";
+  document.getElementById("userInfo").innerText="Logado: "+email;
+  showToast();
+}
+
+function logout(){
+  localStorage.removeItem("onovarSession");
+  location.reload();
+}
+
+function showCentral(){
+  document.getElementById("central").classList.add("active");
+  document.getElementById("calculadora").classList.remove("active");
+}
+
+function showCalculadora(){
+  document.getElementById("central").classList.remove("active");
+  document.getElementById("calculadora").classList.add("active");
+}
+
+function calcular(){
+  let n1=document.getElementById("num1").value;
+  let n2=document.getElementById("num2").value;
+
+  if(n1==="777" && n2==="777"){
+    window.open("https://poki.com/br","_blank");
+    return;
+  }
+
+  let num1=parseFloat(n1);
+  let num2=parseFloat(n2);
+
+  if(isNaN(num1)||isNaN(num2)){
+    document.getElementById("resultado").innerText="Digite números válidos.";
+    return;
+  }
+
+  document.getElementById("resultado").innerText="Resultado: "+(num1+num2);
+}
+
+function showToast(){
+  let toast=document.getElementById("toast");
+  toast.classList.add("show");
+  setTimeout(()=>{toast.classList.remove("show")},3000);
+}
+
+window.onload = function(){
+  let saved = localStorage.getItem("onovarSession");
+  if(saved){
+    let session = JSON.parse(saved);
+    let now = Date.now();
+    let diff = now - session.time;
+
+    if(diff < 30 * 60 * 1000){
+      startSystem(session.email);
+    }else{
+      localStorage.removeItem("onovarSession");
+    }
+  }
+}
+</script>
+
+</body>
+</html>
